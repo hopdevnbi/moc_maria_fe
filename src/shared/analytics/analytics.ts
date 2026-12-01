@@ -16,6 +16,8 @@ const STATIC_PATHS = new Set([
   "/lich-hen",
   "/nhan-qua",
   "/quen-mat-khau",
+  "/privacy-policy",
+  "/terms-of-service",
   "/tai-khoan",
   "/tin-nhan",
   "/tro-thanh-ktv",

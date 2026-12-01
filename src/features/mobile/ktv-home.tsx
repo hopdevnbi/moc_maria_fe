@@ -27,6 +27,7 @@ import {
 import type { Provider, ServiceItem } from "@/features/marketplace/types";
 import { formatPrice } from "@/features/marketplace/format";
 import { MobileHeader, MobileNavigation } from "./experience";
+import { LegalLinks } from "@/features/legal/legal-page";
 import { bookingHref, chatHref } from "./links";
 import "./home.css";
 import { useCatalogRealtime } from "./useCatalogRealtime";
@@ -438,6 +439,7 @@ export function KtvFirstHomepage({
             {t("home.seeServices")} <ArrowRight size={15} />
           </Link>
         </div>
+        <LegalLinks />
       </main>
       <MobileNavigation active="home" />
     </div>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LegalLinks } from "@/features/legal/legal-page";
 
 export function AuthShell({
   eyebrow,
@@ -32,6 +33,7 @@ export function AuthShell({
           <div className="mt-8 border-t border-[var(--moc-border)] pt-6 text-sm text-[var(--moc-muted)]">
             {footer}
           </div>
+          <LegalLinks />
         </section>
       </div>
     </main>
