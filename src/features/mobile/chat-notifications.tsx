@@ -82,7 +82,9 @@ export function ChatPushControl({ compact = false }: { compact?: boolean }) {
   const { status, user } = useAuth();
   const participant =
     status === "authenticated" &&
-    !!user?.roles?.some((role) => ["CUSTOMER", "THERAPIST", "DOCTOR_CONSULTANT"].includes(role));
+    !!user?.roles?.some((role) =>
+      ["CUSTOMER", "SUPER_ADMIN", "THERAPIST", "DOCTOR_CONSULTANT"].includes(role),
+    );
   return participant && user ? (
     <ChatPushControlForUser key={user.id} userId={user.id} compact={compact} />
   ) : null;
@@ -265,12 +267,17 @@ export function ChatNotificationListener() {
   const { status, user } = useAuth();
   const participant =
     status === "authenticated" &&
-    !!user?.roles?.some((role) => ["CUSTOMER", "THERAPIST", "DOCTOR_CONSULTANT"].includes(role));
+    !!user?.roles?.some((role) =>
+      ["CUSTOMER", "SUPER_ADMIN", "THERAPIST", "DOCTOR_CONSULTANT"].includes(role),
+    );
   return participant && user ? (
     <ChatNotificationSession
       key={user.id}
       userId={user.id}
-      fromKtv={user.roles.includes("CUSTOMER") && !user.roles.includes("THERAPIST")}
+      fromKtv={
+        (user.roles.includes("CUSTOMER") || user.roles.includes("SUPER_ADMIN")) &&
+        !user.roles.includes("THERAPIST")
+      }
     />
   ) : null;
 }

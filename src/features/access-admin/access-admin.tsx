@@ -293,11 +293,16 @@ function AccountEditor({ account, roles }: { account: Account; roles: RoleRecord
           </select>
         </label>
         <p className="mm-access-help">{ROLE_HELP[targetRole]}</p>
-        {account.hasCustomerProfile && targetRole !== "CUSTOMER" && (
+        {targetRole === "SUPER_ADMIN" ? (
+          <p className="mm-access-help">
+            Super Admin đã bao gồm quyền khách hàng. Hồ sơ và dữ liệu khách hàng vẫn được giữ
+            nguyên.
+          </p>
+        ) : account.hasCustomerProfile && targetRole !== "CUSTOMER" ? (
           <p className="mm-access-help">
             Quyền khách hàng hiện có sẽ được giữ lại khi thêm vai trò nhân sự.
           </p>
-        )}
+        ) : null}
         <label>
           Lý do cấp/đổi quyền (bắt buộc, tối thiểu 10 ký tự)
           <textarea

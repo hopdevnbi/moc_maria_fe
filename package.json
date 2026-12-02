@@ -55,6 +55,11 @@
         "typescript": "^5",
         "vitest": "3.2.6"
     },
+    "overrides": {
+        "engine.io-client": {
+            "ws": "8.23.1"
+        }
+    },
     "browserslist": [
         "chrome >= 111",
         "edge >= 111",
