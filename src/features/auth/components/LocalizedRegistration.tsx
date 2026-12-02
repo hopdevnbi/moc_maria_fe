@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { AuthShell } from "./AuthShell";
 import { RegisterForm } from "./RegisterForm";
+import { GoogleSignIn } from "./GoogleSignIn";
 import { useLocale } from "@/shared/i18n/locale-provider";
 export function LocalizedRegistration({ returnTo, code }: { returnTo: string; code?: string }) {
   const { t } = useLocale();
@@ -23,6 +24,7 @@ export function LocalizedRegistration({ returnTo, code }: { returnTo: string; co
       }
     >
       <RegisterForm returnTo={returnTo} initialCode={code} />
+      <GoogleSignIn returnTo={returnTo} referralCode={code} />
     </AuthShell>
   );
 }

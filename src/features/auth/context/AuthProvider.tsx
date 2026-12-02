@@ -105,6 +105,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuth],
   );
 
+  const googleLogin = useCallback(
+    async (input: {
+      credential: string;
+      password?: string;
+      referralCode?: string;
+    }): Promise<AuthResponse & { newAccount: boolean }> => {
+      const { referralCode, ...account } = input;
+      const auth = await withAuthRequestDeadline(async (signal) => {
+        const response = await apiRequest("/auth/google", {
+          ...jsonInit("POST", { ...account, ...registrationReferral(referralCode) }),
+          signal,
+        });
+        return parseApiResponse<AuthResponse & { newAccount: boolean }>(response);
+      }, 20_000);
+      applyAuth(auth);
+      if (auth.newAccount) {
+        clearReferralCookie();
+        setNewMemberId(auth.user.id);
+      }
+      return auth;
+    },
+    [applyAuth],
+  );
+
   const register = useCallback(
     async (input: RegisterInput): Promise<AuthResponse> => {
       const { referralCode, ...account } = input;
@@ -174,6 +198,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       accessToken,
       login,
+      googleLogin,
       register,
       logout,
       logoutAll,
@@ -186,6 +211,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       accessToken,
       login,
+      googleLogin,
       register,
       logout,
       logoutAll,

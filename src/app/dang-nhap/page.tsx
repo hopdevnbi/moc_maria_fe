@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { AuthShell } from "@/features/auth/components/AuthShell";
 import { LoginForm } from "@/features/auth/components/LoginForm";
+import { GoogleSignIn } from "@/features/auth/components/GoogleSignIn";
 import { safeReturnTo } from "@/features/auth/return-to";
 
 type LoginPageProps = { searchParams: Promise<{ returnTo?: string }> };
@@ -45,6 +46,7 @@ async function LoginContent({ searchParams }: LoginPageProps) {
     >
       <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-white/60" />}>
         <LoginForm />
+        <GoogleSignIn returnTo={returnTo} />
       </Suspense>
     </AuthShell>
   );

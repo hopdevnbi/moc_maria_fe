@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
     remotePatterns: [
+      { protocol: "https", hostname: "lh3.googleusercontent.com" },
       { protocol: "https", hostname: "giangxa-media-cdn.b-cdn.net", pathname: "/moc-maria/ktv/**" },
       {
         protocol: "https",
