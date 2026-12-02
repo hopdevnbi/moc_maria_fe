@@ -2,7 +2,7 @@
 import { PendingLabel } from "@/shared/loading/loading-state";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { apiRequest, ApiError, parseApiResponse } from "../auth-api";
 
 interface ForgotResponse {
@@ -15,6 +15,13 @@ export function ForgotPasswordForm() {
   const [result, setResult] = useState<ForgotResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = setTimeout(() => setSeconds((value) => Math.max(0, value - 1)), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -27,6 +34,7 @@ export function ForgotPasswordForm() {
         body: JSON.stringify({ identifier }),
       });
       setResult(await parseApiResponse<ForgotResponse>(response));
+      setSeconds(60);
     } catch (caught) {
       setError(caught instanceof ApiError ? caught.message : "Chưa thể xử lý yêu cầu.");
     } finally {
@@ -38,9 +46,18 @@ export function ForgotPasswordForm() {
     return (
       <div className="space-y-4">
         <div className="rounded-2xl bg-[var(--moc-green-soft)] px-5 py-4 text-sm leading-6 text-[var(--moc-green-deep)]">
-          Nếu tài khoản tồn tại, Mộc Maria đã tạo yêu cầu đặt lại mật khẩu. Kênh gửi email/SMS sẽ
-          được kết nối ở phase thông báo.
+          Nếu tài khoản có email đã đăng ký, yêu cầu gửi liên kết đặt lại mật khẩu đã được tiếp
+          nhận. Vui lòng kiểm tra hộp thư đến và thư rác. Nếu tài khoản chưa có email, hãy liên hệ
+          Mộc Maria.
         </div>
+        <button
+          type="button"
+          disabled={seconds > 0}
+          onClick={() => setResult(null)}
+          className="text-sm font-semibold text-[var(--moc-green)] disabled:opacity-50"
+        >
+          {seconds > 0 ? `Gửi lại sau ${seconds}s` : "Gửi lại hoặc đổi email"}
+        </button>
         {result.debugResetToken && (
           <Link
             href={"/dat-lai-mat-khau?token=" + encodeURIComponent(result.debugResetToken)}

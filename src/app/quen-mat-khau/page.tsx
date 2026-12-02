@@ -7,7 +7,7 @@ export default function ForgotPasswordPage() {
     <AuthShell
       eyebrow="Khôi phục tài khoản"
       title="Quên mật khẩu"
-      description="Nhập email hoặc số điện thoại đã đăng ký. Mộc Maria sẽ chuẩn bị yêu cầu đặt lại mật khẩu."
+      description="Nhập email hoặc số điện thoại đã đăng ký. Mộc Maria sẽ gửi liên kết đặt lại mật khẩu tới email của tài khoản."
       footer={
         <Link href="/dang-nhap" className="font-semibold text-[var(--moc-green)]">
           Quay lại đăng nhập
