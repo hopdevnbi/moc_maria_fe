@@ -259,6 +259,31 @@
 .mm-inquiry-card .mm-account-role {
   justify-self: start;
 }
+.mm-inquiry-load-more {
+  display: flex;
+  justify-content: center;
+  padding-top: 20px;
+}
+.mm-inquiry-spinner {
+  animation: mm-inquiry-spin 0.8s linear infinite;
+}
+.mm-inquiry-loading-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@keyframes mm-inquiry-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mm-inquiry-spinner {
+    animation: none;
+  }
+}
 .mm-quick-results {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

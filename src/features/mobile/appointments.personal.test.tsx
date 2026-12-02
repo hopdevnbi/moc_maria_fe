@@ -28,8 +28,8 @@ describe("staff personal inquiry tracking", () => {
       notes: "",
     };
     mock.fetch.mockImplementation(async (path: string, init?: RequestInit) =>
-      path === "/appointment-inquiries"
-        ? [own, { ...own, id: "received", customerId: "someone", serviceName: "Yêu cầu khách gửi" }]
+      path === "/appointment-inquiries/history"
+        ? { items: [own], nextCursor: null }
         : init?.method === "PATCH"
           ? {}
           : [],

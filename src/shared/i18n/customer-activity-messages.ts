@@ -1,6 +1,24 @@
 import type { Locale } from "./locale";
 const rows = [
   [
+    "iq.loadMore",
+    "Xem thêm lịch đặt",
+    "Load more requests",
+    "예약 더 보기",
+    "予約をもっと見る",
+    "查看更多预约",
+    "Показать ещё заявки",
+  ],
+  [
+    "iq.loadingMore",
+    "Đang tải thêm lịch đặt…",
+    "Loading more requests…",
+    "예약을 더 불러오는 중…",
+    "予約を読み込み中…",
+    "正在加载更多预约…",
+    "Загрузка заявок…",
+  ],
+  [
     "ci.gpsChecking",
     "Đang xin quyền GPS và xác nhận khoảng cách...",
     "Requesting GPS access and checking distance...",

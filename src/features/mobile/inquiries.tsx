@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { LoaderCircle } from "lucide-react";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { LoadingState, RefreshNotice } from "@/shared/loading/loading-state";
 import { inquiryDisplayStatus } from "@/shared/booking/inquiry-status";
 import { useLocale } from "@/shared/i18n/locale-provider";
 import type { CustomerActivityKey } from "@/shared/i18n/customer-activity-messages";
 import { menuName } from "@/shared/i18n/menu-names";
+import "./account.css";
 export interface Inquiry {
   id: string;
   customerId: string;
@@ -36,25 +38,54 @@ const labels: Record<string, CustomerActivityKey> = {
   COMPLETED: "iq.completed",
 };
 export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean }) {
+  const { user } = useAuth();
+  if (!user) return null;
+  return <InquiryHistory key={user.id} onlySent={onlySent} />;
+}
+
+type InquiryPage = { items: Inquiry[]; nextCursor: string | null };
+
+function InquiryHistory({ onlySent }: { onlySent: boolean }) {
   const { t, locale } = useLocale();
   const { user, authFetch } = useAuth();
   const [items, setItems] = useState<Inquiry[]>([]);
   const [notice, setNotice] = useState<CustomerActivityKey | "">("");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState("");
-  const visibleItems = onlySent ? items.filter((item) => item.customerId === user?.id) : items;
-  const load = useCallback(async () => {
-    if (!user) return;
-    setLoading(true);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const pending = useRef(false);
+  const fetchRef = useRef(authFetch);
+  const sentinel = useRef<HTMLDivElement>(null);
+  const visibleItems = items;
+  useEffect(() => {
+    fetchRef.current = authFetch;
+  }, [authFetch]);
+  const load = useCallback(async (cursor?: string) => {
+    if (pending.current) return;
+    pending.current = true;
+    if (cursor) setLoadingMore(true);
+    else setLoading(true);
     try {
-      setItems(await authFetch<Inquiry[]>("/appointment-inquiries", { cache: "no-store" }));
+      const page = await fetchRef.current<InquiryPage>(
+        "/appointment-inquiries/history" + (cursor ? "?cursor=" + encodeURIComponent(cursor) : ""),
+        { cache: "no-store" },
+      );
+      setItems((previous) => {
+        const merged = new Map((cursor ? previous : []).map((item) => [item.id, item]));
+        for (const item of page.items) merged.set(item.id, item);
+        return Array.from(merged.values());
+      });
+      setNextCursor(page.nextCursor);
       setNotice("");
     } catch {
       setNotice("iq.loadError");
     } finally {
+      pending.current = false;
       setLoading(false);
+      setLoadingMore(false);
     }
-  }, [user, authFetch]);
+  }, []);
   useEffect(() => {
     let active = true;
     queueMicrotask(() => {
@@ -64,8 +95,33 @@ export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean 
       active = false;
     };
   }, [load]);
+  useEffect(() => {
+    const target = sentinel.current;
+    if (
+      !target ||
+      !nextCursor ||
+      loading ||
+      loadingMore ||
+      busy ||
+      notice ||
+      typeof IntersectionObserver === "undefined"
+    )
+      return;
+    let active = true;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (active && entries.some((entry) => entry.isIntersecting)) void load(nextCursor);
+      },
+      { rootMargin: "0px 0px 120px 0px" },
+    );
+    observer.observe(target);
+    return () => {
+      active = false;
+      observer.disconnect();
+    };
+  }, [nextCursor, loading, loadingMore, busy, notice, load]);
   async function reply(id: string, status: string) {
-    if (busy) return;
+    if (busy || pending.current) return;
     setBusy(id);
     try {
       await authFetch("/appointment-inquiries/" + id, {
@@ -84,7 +140,11 @@ export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean 
     <section className="mm-account-profile mm-inquiries" id="yeu-cau-dat-lich" lang={locale}>
       <div className="mm-inquiry-heading">
         <h2>{onlySent ? t("iq.sent") : t("iq.title")}</h2>
-        <button className="mm-outline-cta" disabled={loading} onClick={() => void load()}>
+        <button
+          className="mm-outline-cta"
+          disabled={loading || loadingMore || !!busy}
+          onClick={() => void load()}
+        >
           {t("iq.reload")}
         </button>
       </div>
@@ -93,7 +153,9 @@ export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean 
       {loading && visibleItems.length === 0 ? (
         <LoadingState compact titleKey="loading.requests" description="" shape="list" />
       ) : !visibleItems.length ? (
-        <p>{t("iq.empty")}</p>
+        notice ? null : (
+          <p>{t("iq.empty")}</p>
+        )
       ) : (
         visibleItems.map((item) => (
           <article key={item.id} className="mm-inquiry-card">
@@ -147,7 +209,7 @@ export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean 
                   !item.appointmentId &&
                   (item.status === "PENDING" || item.status === "CONTACTED") && (
                     <button
-                      disabled={!!busy || loading}
+                      disabled={!!busy || loading || loadingMore}
                       className="mm-outline-cta"
                       onClick={() => void reply(item.id, "CANCELLED")}
                     >
@@ -157,7 +219,7 @@ export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean 
                 : item.status === "PENDING" && (
                     <>
                       <button
-                        disabled={!!busy || loading}
+                        disabled={!!busy || loading || loadingMore}
                         className="mm-primary-cta"
                         onClick={() => void reply(item.id, "CONTACTED")}
                       >
@@ -171,6 +233,26 @@ export function AppointmentInquiries({ onlySent = false }: { onlySent?: boolean 
             </div>
           </article>
         ))
+      )}
+      {nextCursor && (
+        <div className="mm-inquiry-load-more" ref={sentinel}>
+          <button
+            type="button"
+            className="mm-outline-cta"
+            disabled={loading || loadingMore || !!busy}
+            onClick={() => void load(nextCursor)}
+          >
+            {loadingMore && (
+              <LoaderCircle size={16} className="mm-inquiry-spinner" aria-hidden="true" />
+            )}
+            {loadingMore ? t("iq.loadingMore") : t("iq.loadMore")}
+          </button>
+          {loadingMore && (
+            <span className="mm-inquiry-loading-status" role="status">
+              {t("iq.loadingMore")}
+            </span>
+          )}
+        </div>
       )}
     </section>
   );
