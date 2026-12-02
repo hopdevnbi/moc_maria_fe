@@ -10,6 +10,7 @@ import {
   Check,
   CircleHelp,
   Film,
+  GraduationCap,
   ImagePlus,
   LoaderCircle,
   Pencil,
@@ -27,7 +28,7 @@ import {
   type KtvShowcaseMedia,
 } from "./ktv-showcase-types";
 
-type EditorTab = "info" | "hours" | "media";
+type EditorTab = "info" | "hours" | "media" | "certificates";
 const consentVersion = "PUBLIC_PROFILE_MEDIA_V1";
 
 function emptyRow(rows: KtvShowcaseHours[]): KtvShowcaseHours {
@@ -39,6 +40,7 @@ function cloneShowcase(source: KtvShowcase): KtvShowcase {
   return {
     ...source,
     media: source.media.map((item) => ({ ...item })),
+    certificates: (source.certificates ?? []).map((item) => ({ ...item })),
     weeklyHours: source.weeklyHours.map((item) => ({ ...item })),
   };
 }
@@ -69,6 +71,7 @@ export function KtvShowcaseEditorLauncher({
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [consent, setConsent] = useState(false);
+  const [certificateConsent, setCertificateConsent] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const closeRef = useRef<HTMLButtonElement | null>(null);
@@ -98,6 +101,7 @@ export function KtvShowcaseEditorLauncher({
     setError("");
     setNotice("");
     setConsent(false);
+    setCertificateConsent(false);
     setLoading(true);
     try {
       const latest = await authFetch<KtvShowcase>(`/provider-showcase/${providerId}/editor`, {
@@ -186,6 +190,50 @@ export function KtvShowcaseEditorLauncher({
     }
   }
 
+  async function uploadCertificate(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file || !certificateConsent || (draft.certificates?.length ?? 0) >= 8) return;
+    if (
+      !["image/jpeg", "image/png", "image/webp"].includes(file.type) ||
+      file.size > 8 * 1024 * 1024
+    ) {
+      setError("Chỉ nhận ảnh JPG, PNG hoặc WebP tối đa 8 MB.");
+      return;
+    }
+    setError("");
+    setNotice("");
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      form.append("consentVersion", "PUBLIC_REDACTED_CERTIFICATE_V1");
+      const uploaded = await authFetch<KtvShowcaseMedia>(`/provider-showcase/${providerId}/media`, {
+        method: "POST",
+        body: form,
+        cache: "no-store",
+      });
+      setDraft((old) => ({
+        ...old,
+        certificates: [
+          ...(old.certificates ?? []),
+          {
+            id: uploaded.id,
+            url: uploaded.url,
+            title: "Bằng cấp / chứng chỉ",
+            issuer: "",
+            detail: "",
+          },
+        ],
+      }));
+      setNotice("Ảnh bằng cấp đã lên CDN. Nhập thông tin và lưu thay đổi để hiển thị.");
+    } catch (caught) {
+      setError(mutationMessage(caught));
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (loading || saving || uploading) return;
@@ -203,6 +251,7 @@ export function KtvShowcaseEditorLauncher({
           scheduleNote: draft.scheduleNote.trim(),
           weeklyHours: draft.weeklyHours,
           media: draft.media,
+          certificates: draft.certificates ?? [],
         }),
         cache: "no-store",
       });
@@ -285,6 +334,14 @@ export function KtvShowcaseEditorLauncher({
                 onClick={() => setTab("media")}
               >
                 <Camera size={16} /> Ảnh & video
+              </button>
+              <button
+                type="button"
+                className={tab === "certificates" ? "is-selected" : ""}
+                aria-current={tab === "certificates" ? "page" : undefined}
+                onClick={() => setTab("certificates")}
+              >
+                <GraduationCap size={16} /> Bằng cấp
               </button>
             </nav>
 
@@ -420,6 +477,90 @@ export function KtvShowcaseEditorLauncher({
                         placeholder="Ví dụ: Vui lòng nhắn trước để sắp xếp ca phù hợp"
                       />
                     </label>
+                  </div>
+                ) : tab === "certificates" ? (
+                  <div className="ktv-showcase-editor-content">
+                    <p className="ktv-showcase-editor-guidance">
+                      Bằng cấp hiển thị ở khu vực riêng. Chỉ tải ảnh đã che ngày sinh đầy đủ, mã
+                      sinh viên, số hiệu bằng và thông tin riêng tư; không tải hồ sơ gốc chứa dữ
+                      liệu nhạy cảm.
+                    </p>
+                    <label className="ktv-showcase-editor-consent">
+                      <input
+                        type="checkbox"
+                        checked={certificateConsent}
+                        onChange={(event) => setCertificateConsent(event.target.checked)}
+                      />
+                      <span>
+                        Tôi có quyền công khai tài liệu này và đã che thông tin định danh không cần
+                        thiết. Ảnh được lưu trên CDN công khai.
+                      </span>
+                    </label>
+                    <label className="ktv-showcase-editor-field">
+                      Thêm ảnh bằng cấp (JPG/PNG/WebP · 8 MB)
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        disabled={
+                          !certificateConsent || uploading || (draft.certificates?.length ?? 0) >= 8
+                        }
+                        onChange={(event) => void uploadCertificate(event)}
+                      />
+                    </label>
+                    {uploading && <p role="status">Đang tối ưu và tải ảnh lên CDN...</p>}
+                    {(draft.certificates ?? []).map((item) => (
+                      <div key={item.id} className="ktv-showcase-editor-content">
+                        <a href={item.url} target="_blank" rel="noopener noreferrer">
+                          Xem ảnh đã tải
+                        </a>
+                        {(["title", "issuer", "detail"] as const).map((field) => (
+                          <label className="ktv-showcase-editor-field" key={field}>
+                            {field === "title"
+                              ? "Tên bằng cấp"
+                              : field === "issuer"
+                                ? "Đơn vị cấp"
+                                : "Thông tin bổ sung"}
+                            <input
+                              value={item[field] ?? ""}
+                              maxLength={field === "detail" ? 100 : 160}
+                              required={field === "title"}
+                              onChange={(event) => {
+                                const value = event.target.value;
+                                setDraft((old) => ({
+                                  ...old,
+                                  certificates: (old.certificates ?? []).map((row) =>
+                                    row.id === item.id ? { ...row, [field]: value } : row,
+                                  ),
+                                }));
+                              }}
+                            />
+                          </label>
+                        ))}
+                        <button
+                          type="button"
+                          className="ktv-showcase-editor-add"
+                          onClick={() =>
+                            setDraft((old) => ({
+                              ...old,
+                              certificates: (old.certificates ?? []).filter(
+                                (row) => row.id !== item.id,
+                              ),
+                            }))
+                          }
+                        >
+                          <Trash2 size={16} /> Ẩn bằng cấp khỏi hồ sơ
+                        </button>
+                      </div>
+                    ))}
+                    {!draft.certificates?.length && (
+                      <p className="ktv-showcase-editor-placeholder">
+                        Chưa có bằng cấp. Khu vực này sẽ không hiển thị trên trang công khai.
+                      </p>
+                    )}
+                    <p className="ktv-showcase-editor-hint">
+                      <CircleHelp size={17} /> Lưu thay đổi để công khai. Ẩn khỏi hồ sơ không xóa
+                      tệp đã lưu trên CDN.
+                    </p>
                   </div>
                 ) : (
                   <div className="ktv-showcase-editor-content">

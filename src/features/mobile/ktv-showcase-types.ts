@@ -12,6 +12,14 @@ export interface KtvShowcaseHours {
   endsAt: string;
 }
 
+export interface KtvShowcaseCertificate {
+  id: string;
+  url: string;
+  title: string;
+  issuer?: string;
+  detail?: string;
+}
+
 export interface KtvShowcase {
   version: number;
   headline: string;
@@ -19,6 +27,7 @@ export interface KtvShowcase {
   scheduleNote: string;
   weeklyHours: KtvShowcaseHours[];
   media: KtvShowcaseMedia[];
+  certificates?: KtvShowcaseCertificate[];
   updatedAt: string | null;
 }
 
@@ -29,6 +38,7 @@ export const EMPTY_KTV_SHOWCASE: KtvShowcase = {
   scheduleNote: "",
   weeklyHours: [],
   media: [],
+  certificates: [],
   updatedAt: null,
 };
 

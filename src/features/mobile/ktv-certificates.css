@@ -1,0 +1,120 @@
+.ktv-certificates {
+  margin: 18px 0;
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid #d9dec8;
+  border-radius: 24px;
+  background: linear-gradient(135deg, #fbfaf2, #f0f6ec);
+  color: #234d39;
+}
+.ktv-certificates-heading {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.ktv-certificates-heading h2 {
+  margin: 4px 0;
+  font-size: clamp(21px, 3vw, 32px);
+  line-height: 1.2;
+}
+.ktv-certificates-heading p {
+  margin: 4px 0 0;
+  color: #586d60;
+  font-size: 14px;
+}
+.ktv-certificates-emblem {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: #e4e9d7;
+  border: 1px solid #d2dac2;
+  border-radius: 16px;
+  color: #456145;
+}
+.ktv-certificates-count {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: #6d6443;
+}
+.ktv-certificates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.ktv-certificate-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #e0e4d7;
+  border-radius: 18px;
+  background: #fff;
+}
+.ktv-certificate-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 16/10;
+  padding: 14px;
+  background: #f2f2e9;
+}
+.ktv-certificate-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ktv-certificate-copy {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+}
+.ktv-certificate-copy h3 {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.ktv-certificate-copy p {
+  margin: 0;
+  font-size: 13px;
+  color: #657167;
+}
+.ktv-certificate-detail {
+  color: #76623c;
+  font-size: 13px;
+  font-weight: 600;
+}
+.ktv-certificate-copy a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #186448;
+  font-size: 13px;
+  font-weight: 700;
+  width: fit-content;
+}
+.ktv-certificates :focus-visible {
+  outline: 2px solid #186448;
+  outline-offset: 3px;
+}
+@media (max-width: 600px) {
+  .ktv-certificates {
+    border-radius: 18px;
+  }
+  .ktv-certificates-heading {
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .ktv-certificates-emblem {
+    width: 40px;
+    height: 40px;
+    flex-basis: 40px;
+  }
+  .ktv-certificates-count {
+    font-size: 12px;
+  }
+}

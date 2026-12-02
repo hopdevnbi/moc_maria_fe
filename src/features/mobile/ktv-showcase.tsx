@@ -29,6 +29,7 @@ import { bookingHref, chatHref } from "./links";
 import { KtvShowcaseGallery } from "./ktv-showcase-gallery";
 import { KtvShowcaseEditorLauncher } from "./ktv-showcase-editor";
 import { KtvTipPanel } from "./ktv-tip";
+import { KtvCertificates } from "./ktv-certificates";
 import { EMPTY_KTV_SHOWCASE, KTV_WEEKDAYS, type KtvShowcase } from "./ktv-showcase-types";
 import "./mobile.css";
 import "./ktv-showcase.css";
@@ -261,6 +262,8 @@ export function KtvPublicDetail({
             </p>
           </div>
         </section>
+
+        <KtvCertificates certificates={showcase.certificates} />
 
         {!introductionOnly && (
           <KtvTipPanel

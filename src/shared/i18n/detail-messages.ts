@@ -1,6 +1,42 @@
 import type { Locale } from "./locale";
 const rows = [
   [
+    "profile.credentialsKicker",
+    "NỀN TẢNG CHUYÊN MÔN",
+    "PROFESSIONAL BACKGROUND",
+    "전문 교육",
+    "専門教育",
+    "专业背景",
+    "ПРОФЕССИОНАЛЬНАЯ ПОДГОТОВКА",
+  ],
+  [
+    "profile.credentials",
+    "Bằng cấp & chứng chỉ",
+    "Degrees & certificates",
+    "학위 및 자격증",
+    "学位・資格",
+    "学历与证书",
+    "Дипломы и сертификаты",
+  ],
+  [
+    "profile.credentialsDescription",
+    "Hồ sơ đào tạo và bằng cấp được cung cấp để khách hàng tham khảo.",
+    "Education and credentials provided for your reference.",
+    "참고용으로 제공된 학력 및 자격 정보입니다.",
+    "参考として提供された学歴と資格です。",
+    "提供学历及证书供客户参考。",
+    "Сведения об образовании и квалификации для ознакомления.",
+  ],
+  [
+    "profile.credentialsView",
+    "Xem ảnh chi tiết",
+    "View document",
+    "문서 보기",
+    "書類を見る",
+    "查看文件",
+    "Посмотреть документ",
+  ],
+  [
     "detail.services",
     "Tất cả dịch vụ",
     "All services",
