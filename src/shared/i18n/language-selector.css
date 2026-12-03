@@ -113,7 +113,7 @@
 .mm-header-inner:has(.moc-language-selector) .mm-desktop-menu {
   gap: clamp(6px, 1vw, 14px);
 }
-.mm-header-inner:has(.moc-language-selector) .mm-logo {
+.mm-header-inner:has(.moc-language-selector) .mm-header-brand {
   margin-right: auto;
 }
 @media (min-width: 701px) and (max-width: 1150px) {
@@ -162,4 +162,5 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
+  white-space: nowrap;
 }

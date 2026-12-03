@@ -59,10 +59,12 @@ export function AccountNav() {
         ) : (
           <UserRound size={16} />
         )}
-        {user.displayName}
+        <span className="mm-header-account-name" title={user.displayName}>
+          {user.displayName}
+        </span>
         {vip && (
           <span
-            className="inline-flex items-center gap-1 rounded-full bg-[#fff0c9] px-2 py-0.5 text-[10px] font-extrabold text-[#9b712b]"
+            className="mm-header-vip inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-[#fff0c9] px-2 py-0.5 text-[10px] font-extrabold text-[#9b712b]"
             title={t("auth.vipActive", { level: vipLabel(customer.data?.membership.level) })}
           >
             <Crown size={12} fill="currentColor" />

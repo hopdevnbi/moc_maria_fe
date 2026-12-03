@@ -36,8 +36,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
-  height: 78px;
+  gap: 8px;
+  min-height: 78px;
+  padding-block: 8px;
+  /* The navigation has more controls than the main content. Give it room
+     without increasing the width of account pages and other content. */
+  width: min(1320px, calc(100% - 40px));
 }
 .mm-logo {
   display: inline-flex;
@@ -51,6 +55,7 @@
   flex-shrink: 0;
   gap: 6px;
   margin-right: auto;
+  white-space: nowrap;
 }
 .mm-admin-header-shortcut {
   display: inline-grid;
@@ -69,34 +74,6 @@
 .mm-admin-header-shortcut:hover {
   background: #315f46;
   color: #fff;
-}
-@media (min-width: 701px) and (max-width: 1100px) {
-  .mm-header-inner:has(.mm-admin-header-shortcut) {
-    flex-wrap: wrap;
-    height: auto;
-    padding-block: 8px;
-  }
-  .mm-header-inner:has(.mm-admin-header-shortcut) .mm-desktop-menu {
-    order: 2;
-    width: 100%;
-    justify-content: center;
-    flex-wrap: wrap;
-  }
-}
-@media (max-width: 380px) {
-  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo {
-    gap: 4px;
-  }
-  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo strong {
-    font-size: 16px;
-  }
-  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo small {
-    font-size: 6px;
-    letter-spacing: 0.8px;
-  }
-  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo .mm-brand-mark {
-    width: 35px;
-  }
 }
 .mm-logo span {
   display: grid;
@@ -132,10 +109,45 @@
 }
 .mm-desktop-menu {
   display: flex;
-  gap: 32px;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 16px;
   align-items: center;
   font-size: 13px;
   font-weight: 600;
+}
+.mm-desktop-menu > a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.mm-header .mm-account {
+  flex: 0 0 auto;
+  position: relative;
+  white-space: nowrap;
+}
+.mm-header .mm-account .mm-header-account-name {
+  display: block;
+  max-width: 92px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-header .mm-account :is(svg, img, .mm-header-vip) {
+  flex-shrink: 0;
+}
+.mm-header .mm-account [role="alert"] {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  max-width: min(280px, 80vw);
+  padding: 10px;
+  border: 1px solid var(--mm-line);
+  border-radius: 10px;
+  background: #fffefb;
+  white-space: normal;
+  z-index: 2;
 }
 .mm-desktop-menu a:hover {
   color: var(--mm-moss);
@@ -149,6 +161,7 @@
   border: 1px solid var(--mm-line);
   border-radius: 14px;
   background: #fff;
+  flex-shrink: 0;
 }
 .mm-main {
   padding-bottom: 50px;
@@ -868,7 +881,9 @@
     width: min(100% - 30px, 560px);
   }
   .mm-header-inner {
-    height: 62px;
+    width: min(100% - 30px, 560px);
+    min-height: 62px;
+    padding-block: 6px;
   }
   .mm-logo strong {
     font-size: 19px;
@@ -1913,9 +1928,14 @@
   min-height: 44px;
 }
 @media (min-width: 701px) and (max-width: 1100px) {
+  .mm-header-inner {
+    flex-wrap: wrap;
+  }
   .mm-header .mm-desktop-menu {
-    gap: 10px;
-    font-size: 11px;
+    order: 2;
+    flex: 0 0 100%;
+    gap: 8px 14px;
+    font-size: 12px;
   }
   .mm-header .mm-header-booking {
     padding: 10px;
@@ -1923,9 +1943,31 @@
   .mm-header-inner {
     gap: 10px;
   }
-  .mm-account a {
-    max-width: 140px;
-    overflow-wrap: anywhere;
+}
+@media (max-width: 380px) {
+  .mm-header .mm-header-inner {
+    gap: 5px;
+    width: calc(100% - 20px);
+  }
+  .mm-header-brand {
+    gap: 4px;
+  }
+  .mm-header-brand .mm-logo {
+    gap: 4px;
+  }
+  .mm-header-brand .mm-logo strong {
+    font-size: 16px;
+  }
+  .mm-header-brand .mm-logo small {
+    font-size: 6px;
+    letter-spacing: 0.8px;
+  }
+  .mm-header-brand .mm-logo .mm-brand-mark {
+    width: 35px;
+  }
+  .mm-header .mm-admin-header-shortcut {
+    width: 30px;
+    flex-basis: 30px;
   }
 }
 .mm-booking-reassurance {
