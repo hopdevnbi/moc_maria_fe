@@ -1,6 +1,5 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
 import {
   ArrowRight,
   CalendarDays,
@@ -9,7 +8,6 @@ import {
   Flower2,
   UserRound,
   ShieldCheck,
-  LogOut,
 } from "lucide-react";
 import { ProviderDescriptionEditor } from "@/features/mobile/profile-editor";
 import { CustomerAccountProfile } from "@/features/mobile/customer-account-profile";
@@ -19,7 +17,7 @@ import { AccountSearch } from "@/features/mobile/account-search";
 import { AccountShortcuts } from "@/features/mobile/account-shortcuts";
 import { TechnicianWorkspace } from "@/features/mobile/ktv-workspace";
 import { StaffAttendanceCard } from "@/features/staff-attendance/staff-attendance-card";
-import { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
+import { AccountSecurity } from "@/features/mobile/account-security";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
 import { useAuth } from "@/features/auth/hooks/useAuth";
 import { useLocale } from "@/shared/i18n/locale-provider";
@@ -32,7 +30,7 @@ import "@/features/mobile/account.css";
 export default function AccountPage() {
   return (
     <div className="mobile-experience">
-      <MobileHeader />
+      <MobileHeader accountPage />
       <RequireAuth>
         <AccountContent />
       </RequireAuth>
@@ -41,10 +39,8 @@ export default function AccountPage() {
   );
 }
 function AccountContent() {
-  const { user, logout, logoutAll } = useAuth();
+  const { user } = useAuth();
   const { t, locale } = useLocale();
-  const [notice, setNotice] = useState("");
-  const [busy, setBusy] = useState(false);
   if (!user) return null;
   const customer =
     user.permissions.includes("customer.portal") ||
@@ -61,17 +57,6 @@ function AccountContent() {
   const technician = user.roles.includes("THERAPIST") || user.roles.includes("DOCTOR_CONSULTANT");
   const admin = user.permissions.includes("admin.portal");
   if (technician) return <TechnicianWorkspace />;
-  async function signOut() {
-    setBusy(true);
-    setNotice("");
-    try {
-      await logout();
-    } catch {
-      setNotice(t("account.logoutError"));
-    } finally {
-      setBusy(false);
-    }
-  }
   const actions = technician
     ? [
         {
@@ -149,15 +134,6 @@ function AccountContent() {
               : t("account.intro")}
           </p>
         </div>
-        <button
-          className="mm-account-hero-logout"
-          type="button"
-          disabled={busy}
-          onClick={() => void signOut()}
-        >
-          <LogOut size={17} aria-hidden="true" />{" "}
-          {busy ? t("account.signingOut") : t("account.logout")}
-        </button>
       </section>
       {customer &&
       !user.roles.some((role) =>
@@ -176,12 +152,7 @@ function AccountContent() {
       )}
       {customer && <CustomerAccountProfile />}
       <ReferralShortcut />
-      <AccountShortcuts technician={technician} signingOut={busy} onSignOut={signOut} />
-      {notice && (
-        <p role="alert" className="mm-account-shortcut-notice">
-          {notice}
-        </p>
-      )}
+      <AccountShortcuts technician={technician} />
       {!technician && <AccountSearch />}
       <nav className="mm-account-actions" aria-label={t("account.shortcuts")}>
         {actions.map(({ href, title, text, Icon }) => (
@@ -222,8 +193,8 @@ function AccountContent() {
       )}
       <AppointmentInquiries />
       {technician && <ProviderDescriptionEditor />}
-      <section className={customer ? "mm-account-settings is-customer" : "mm-account-settings"}>
-        {!customer && (
+      {!customer && (
+        <section className="mm-account-settings is-customer">
           <article className="mm-account-profile" id="thong-tin-tai-khoan">
             <h2>{t("account.info")}</h2>
             <p className="mm-account-role">
@@ -250,30 +221,10 @@ function AccountContent() {
             {user.mustChangePassword && (
               <p className="mm-account-notice">{t("account.passwordNotice")}</p>
             )}
-            <button
-              type="button"
-              disabled={busy}
-              className="mm-account-logout"
-              onClick={async () => {
-                setBusy(true);
-                try {
-                  await logoutAll();
-                } catch {
-                  setNotice(t("account.logoutError"));
-                } finally {
-                  setBusy(false);
-                }
-              }}
-            >
-              {busy ? t("account.signingOut") : t("account.logoutAll")}
-            </button>
-            {notice && <p role="alert">{notice}</p>}
+            <AccountSecurity />
           </article>
-        )}
-        <div id="doi-mat-khau">
-          <ChangePasswordForm />
-        </div>
-      </section>
+        </section>
+      )}
     </main>
   );
 }

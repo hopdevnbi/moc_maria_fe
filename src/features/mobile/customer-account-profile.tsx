@@ -27,6 +27,7 @@ import type { Locale } from "@/shared/i18n/locale";
 import type { MessageKey } from "@/shared/i18n/messages";
 import { translate } from "@/shared/i18n/messages";
 import { vipLabel } from "@/features/membership/vip-level";
+import { AccountSecurity } from "./account-security";
 import "./customer-account-profile.css";
 
 export type CustomerSelfProfile = {
@@ -408,6 +409,7 @@ function CustomerProfileContent({
             </p>
           )}
         </form>
+        <AccountSecurity />
         <div className="mm-customer-safety">
           <Clock3 size={17} /> {t("cp.privacy")}
         </div>

@@ -239,11 +239,10 @@ describe("KTV working dashboard", () => {
     const card = screen.getByText("Khách Chi").closest("article")!;
     expect(within(card).queryByRole("button", { name: "Từ chối phục vụ" })).not.toBeInTheDocument();
   });
-  it("has a direct logout and never loads provider data for a customer role", async () => {
+  it("leaves logout to the header and never loads provider data for a customer role", async () => {
     mount();
     await screen.findByText("Khách An");
-    fireEvent.click(screen.getByRole("button", { name: /^Đăng xuất$/ }));
-    await waitFor(() => expect(auth.logout).toHaveBeenCalledTimes(1));
+    expect(screen.queryByRole("button", { name: /^Đăng xuất$/ })).not.toBeInTheDocument();
     cleanup();
     auth.user.roles = ["CUSTOMER"];
     auth.fetch.mockClear();

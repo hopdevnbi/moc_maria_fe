@@ -89,10 +89,13 @@ function MobileAccountLink() {
   );
 }
 
-export function MobileHeader() {
+export function MobileHeader({ accountPage = false }: { accountPage?: boolean } = {}) {
   const { locale, t } = useLocale();
   return (
-    <header className="mm-header" lang={locale}>
+    <header
+      className={accountPage ? "mm-header mm-header-account-page" : "mm-header"}
+      lang={locale}
+    >
       <div className="mm-container mm-header-inner">
         <div className="mm-header-brand">
           <Link className="mm-logo" href="/" aria-label={t("nav.brandHome")}>

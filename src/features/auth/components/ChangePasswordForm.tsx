@@ -5,7 +5,7 @@ import { useState } from "react";
 import { useLocale } from "@/shared/i18n/locale-provider";
 import { useAuth } from "../hooks/useAuth";
 
-export function ChangePasswordForm() {
+export function ChangePasswordForm({ compact = false }: { compact?: boolean } = {}) {
   const { authFetch } = useAuth();
   const { t, locale } = useLocale();
   const [currentPassword, setCurrentPassword] = useState("");
@@ -36,10 +36,16 @@ export function ChangePasswordForm() {
     <form
       onSubmit={submit}
       lang={locale}
-      className="space-y-4 rounded-[1.5rem] border border-[var(--moc-border)] bg-white/70 p-6"
+      className={
+        compact
+          ? "space-y-3 py-2"
+          : "space-y-4 rounded-[1.5rem] border border-[var(--moc-border)] bg-white/70 p-6"
+      }
     >
       <div>
-        <h2 className="text-lg font-semibold text-[var(--moc-green-deep)]">{t("cp.password")}</h2>
+        {!compact && (
+          <h2 className="text-lg font-semibold text-[var(--moc-green-deep)]">{t("cp.password")}</h2>
+        )}
         <p className="mt-1 text-sm text-[var(--moc-muted)]">{t("cp.passwordRules")}</p>
       </div>
       <input

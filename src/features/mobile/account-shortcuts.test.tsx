@@ -1,12 +1,12 @@
-﻿import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { AccountShortcuts } from "./account-shortcuts";
 
 afterEach(() => cleanup());
 
 describe("AccountShortcuts", () => {
   it("prioritizes booking then KTV for customers, and separates account/security actions", () => {
-    render(<AccountShortcuts technician={false} signingOut={false} onSignOut={vi.fn()} />);
+    render(<AccountShortcuts technician={false} />);
     const journey = screen.getByRole("region", { name: "Hành động nhanh" });
     const journeys = within(journey).getAllByRole("link");
     expect(journeys.map((link) => link.getAttribute("href"))).toEqual([
@@ -21,15 +21,12 @@ describe("AccountShortcuts", () => {
       "href",
       "#thong-tin-tai-khoan",
     );
-    expect(within(security).getByRole("link", { name: /Đổi mật khẩu/ })).toHaveAttribute(
-      "href",
-      "#doi-mat-khau",
-    );
-    expect(within(security).getByRole("button", { name: "Đăng xuất" })).toBeEnabled();
+    expect(within(security).queryByRole("link", { name: /Đổi mật khẩu/ })).not.toBeInTheDocument();
+    expect(within(security).queryByRole("button", { name: "Đăng xuất" })).not.toBeInTheDocument();
   });
 
   it("preserves technician links rather than showing customer booking", () => {
-    render(<AccountShortcuts technician signingOut={false} onSignOut={vi.fn()} />);
+    render(<AccountShortcuts technician />);
     const journeys = within(screen.getByRole("region", { name: "Hành động nhanh" })).getAllByRole(
       "link",
     );
@@ -40,20 +37,5 @@ describe("AccountShortcuts", () => {
     expect(journeys[0]).toHaveTextContent("Trả lời khách hàng");
     expect(journeys[1]).toHaveTextContent("Lịch làm việc");
     expect(screen.queryByText("Đặt lịch chăm sóc")).not.toBeInTheDocument();
-  });
-
-  it("invokes logout and disables the control while the operation is pending", () => {
-    const onSignOut = vi.fn();
-    const { rerender } = render(
-      <AccountShortcuts technician={false} signingOut={false} onSignOut={onSignOut} />,
-    );
-    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất" }));
-    expect(onSignOut).toHaveBeenCalledTimes(1);
-
-    rerender(<AccountShortcuts technician={false} signingOut onSignOut={onSignOut} />);
-    const button = screen.getByRole("button", { name: "Đang đăng xuất..." });
-    expect(button).toBeDisabled();
-    fireEvent.click(button);
-    expect(onSignOut).toHaveBeenCalledTimes(1);
   });
 });

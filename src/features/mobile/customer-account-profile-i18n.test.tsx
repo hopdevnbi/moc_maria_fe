@@ -7,7 +7,6 @@ import { LOCALES } from "@/shared/i18n/locale";
 import { translate } from "@/shared/i18n/messages";
 import { CustomerAccountProfile, type CustomerSelfProfile } from "./customer-account-profile";
 import { AccountShortcuts } from "./account-shortcuts";
-import { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
 const mocks = vi.hoisted(() => ({
   fetch: vi.fn(),
   refresh: vi.fn(),
@@ -41,8 +40,7 @@ function mount(locale: string) {
       <LocaleProvider enabled>
         <LanguageSelector />
         <CustomerAccountProfile />
-        <AccountShortcuts technician={false} signingOut={false} onSignOut={vi.fn()} />
-        <ChangePasswordForm />
+        <AccountShortcuts technician={false} />
       </LocaleProvider>
     </QueryClientProvider>,
   );
@@ -61,6 +59,8 @@ it.each(LOCALES)(
     expect(
       screen.getByRole("region", { name: translate(locale, "cp.security") }),
     ).toBeInTheDocument();
+    expect(screen.queryByLabelText(translate(locale, "cp.newPassword"))).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: translate(locale, "cp.password") }));
     expect(screen.getByLabelText(translate(locale, "cp.newPassword"))).toBeInTheDocument();
     expect(screen.getByDisplayValue("Nguyễn Hợp")).toBeInTheDocument();
     expect(screen.getByDisplayValue("customer@example.test")).toBeInTheDocument();
@@ -77,7 +77,7 @@ it("switches language while retaining unsaved profile changes and localized vali
   expect(screen.getByRole("alert")).toHaveTextContent(
     "Choose a JPG, PNG or WebP image up to 5 MB.",
   );
-  fireEvent.click(screen.getByRole("button", { expanded: false }));
+  fireEvent.click(screen.getByRole("button", { name: "Language: English", expanded: false }));
   fireEvent.click(screen.getByRole("button", { name: "日本語" }));
   expect(screen.getByDisplayValue("New name")).toBeInTheDocument();
   expect(screen.getByRole("alert")).toHaveTextContent(translate("ja", "cp.avatarInvalid"));

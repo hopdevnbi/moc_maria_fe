@@ -2,25 +2,14 @@
 
 import Link from "next/link";
 import { useLocale } from "@/shared/i18n/locale-provider";
-import {
-  ArrowRight,
-  CalendarDays,
-  Gamepad2,
-  KeyRound,
-  LogOut,
-  MessageCircle,
-  UserRound,
-  Users,
-} from "lucide-react";
+import { ArrowRight, CalendarDays, Gamepad2, MessageCircle, UserRound, Users } from "lucide-react";
 import { PwaInstallShortcut } from "@/shared/pwa/pwa-install-shortcut";
 
 type AccountShortcutsProps = {
   technician: boolean;
-  signingOut: boolean;
-  onSignOut: () => void | Promise<void>;
 };
 
-export function AccountShortcuts({ technician, signingOut, onSignOut }: AccountShortcutsProps) {
+export function AccountShortcuts({ technician }: AccountShortcutsProps) {
   const { t, locale } = useLocale();
   return (
     <div className="mm-account-shortcut-stack" lang={locale}>
@@ -67,23 +56,12 @@ export function AccountShortcuts({ technician, signingOut, onSignOut }: AccountS
             <span>{t("cp.myInfo")}</span>
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <Link href="#doi-mat-khau">
-            <KeyRound size={20} aria-hidden="true" />
-            <span>{t("cp.password")}</span>
-            <ArrowRight size={16} aria-hidden="true" />
-          </Link>
           <Link href="/tro-choi/tai-khoan">
             <Gamepad2 size={20} aria-hidden="true" />
             <span>{t("cp.wheel")}</span>
             <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <PwaInstallShortcut />
-        </div>
-        <div className="mm-account-security-footer">
-          <button type="button" disabled={signingOut} onClick={onSignOut}>
-            <LogOut size={18} aria-hidden="true" />
-            {signingOut ? t("account.signingOut") : t("account.logout")}
-          </button>
         </div>
       </section>
     </div>

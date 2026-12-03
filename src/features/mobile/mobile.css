@@ -872,6 +872,14 @@
   .mm-account-mobile {
     display: inline-flex;
   }
+  .mm-header-account-page .mm-account:has([data-moc-logout]) {
+    display: block;
+  }
+  .mm-header-account-page .mm-account:has([data-moc-logout]) a,
+  .mm-header-account-page .mm-account:has([data-moc-logout]) button > span,
+  .mm-header-account-page .mm-header-inner:has([data-moc-logout]) .mm-account-mobile {
+    display: none;
+  }
   .mm-service-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

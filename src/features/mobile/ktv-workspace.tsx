@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   MessageCircle,
   ShieldCheck,
-  LogOut,
   RefreshCw,
   Search,
   MapPin,
@@ -24,7 +23,7 @@ import { useAuth } from "@/features/auth/hooks/useAuth";
 import { StaffAttendanceCard } from "@/features/staff-attendance/staff-attendance-card";
 import { ReferralShortcut } from "@/features/referrals/referrals";
 import { OwnProviderPlanning } from "@/features/marketplace/provider-planning";
-import { ChangePasswordForm } from "@/features/auth/components/ChangePasswordForm";
+import { AccountSecurity } from "./account-security";
 import { ProviderDescriptionEditor } from "./profile-editor";
 import type { Inquiry } from "./inquiries";
 import { DEFAULT_COMPLETION_NOTE, defaultStatusNote } from "@/shared/booking/inquiry-status";
@@ -43,7 +42,7 @@ import {
 import "./ktv-workspace.css";
 
 export function TechnicianWorkspace() {
-  const { user, authFetch, logout, logoutAll } = useAuth();
+  const { user, authFetch } = useAuth();
   const client = useQueryClient();
   const key = ["ktv-workspace", user?.id];
   const enabled = !!user && user.roles.some((r) => r === "THERAPIST" || r === "DOCTOR_CONSULTANT");
@@ -82,8 +81,7 @@ export function TechnicianWorkspace() {
     [openHelpId, setOpenHelpId] = useState<string | null>(null),
     [attested, setAttested] = useState(false),
     [note, setNote] = useState(DEFAULT_COMPLETION_NOTE),
-    [notice, setNotice] = useState(""),
-    [signingOut, setSigningOut] = useState(false);
+    [notice, setNotice] = useState("");
   const items = (inquiries.data || []).filter((i) => i.customerId !== user?.id && !i.archivedAt);
   const progress = new Map((fulfillments.data || []).map((f) => [f.inquiryId, f]));
   const stage = (i: Inquiry) => workStatus(i, progress.get(i.id));
@@ -215,16 +213,6 @@ export function TechnicianWorkspace() {
     onError: (e) =>
       setNotice(e instanceof Error ? e.message : "Chưa cập nhật được. Vui lòng thử lại."),
   });
-  async function signOut(all = false) {
-    setSigningOut(true);
-    try {
-      await (all ? logoutAll() : logout());
-    } catch {
-      setNotice("Chưa đăng xuất được. Vui lòng thử lại.");
-    } finally {
-      setSigningOut(false);
-    }
-  }
   const dialogRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if ((!completion && !refusal) || !dialogRef.current) return;
@@ -299,14 +287,6 @@ export function TechnicianWorkspace() {
             <Link href="/ktv/an-toan" className="ktvw-light">
               <ShieldCheck size={18} /> An toàn khi phục vụ
             </Link>
-            <button
-              type="button"
-              className="ktvw-logout"
-              disabled={signingOut}
-              onClick={() => void signOut()}
-            >
-              <LogOut size={18} /> {signingOut ? "Đang đăng xuất..." : "Đăng xuất"}
-            </button>
           </div>
         </div>
         <div className="ktvw-hero-aside">
@@ -664,16 +644,8 @@ export function TechnicianWorkspace() {
                   Hãy đổi mật khẩu ban đầu thành mật khẩu của riêng bạn.
                 </p>
               )}
-              <button
-                type="button"
-                className="ktvw-light"
-                disabled={signingOut}
-                onClick={() => void signOut(true)}
-              >
-                Đăng xuất mọi thiết bị
-              </button>
+              <AccountSecurity />
             </article>
-            <ChangePasswordForm />
           </div>
         )}
       </section>
