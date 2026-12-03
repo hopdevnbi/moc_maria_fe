@@ -40,6 +40,7 @@ import { useLocale } from "@/shared/i18n/locale-provider";
 import { providerTitle } from "@/shared/i18n/provider-titles";
 import { LanguageSelector } from "@/shared/i18n/language-selector";
 import { MobileNavigation } from "./mobile-navigation";
+import { AdminHeaderShortcut } from "./admin-header-shortcut";
 export { MobileNavigation };
 
 type Focus = "providers" | "services";
@@ -93,15 +94,18 @@ export function MobileHeader() {
   return (
     <header className="mm-header" lang={locale}>
       <div className="mm-container mm-header-inner">
-        <Link className="mm-logo" href="/" aria-label={t("nav.brandHome")}>
-          <span className="mm-brand-mark" aria-hidden="true">
-            <BrandLogo alt="" width={65} height={65} priority />
-          </span>
-          <span>
-            <strong>Mộc Maria</strong>
-            <small>WELLNESS LOUNGE</small>
-          </span>
-        </Link>
+        <div className="mm-header-brand">
+          <Link className="mm-logo" href="/" aria-label={t("nav.brandHome")}>
+            <span className="mm-brand-mark" aria-hidden="true">
+              <BrandLogo alt="" width={65} height={65} priority />
+            </span>
+            <span>
+              <strong>Mộc Maria</strong>
+              <small>WELLNESS LOUNGE</small>
+            </span>
+          </Link>
+          <AdminHeaderShortcut />
+        </div>
         <nav className="mm-desktop-menu" aria-label={t("nav.main")}>
           <Link href="/chuyen-vien">{t("nav.therapists")}</Link>
           <Link href="/dich-vu">{t("nav.services")}</Link>

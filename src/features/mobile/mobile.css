@@ -45,6 +45,59 @@
   gap: 9px;
   flex-shrink: 0;
 }
+.mm-header-brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  margin-right: auto;
+}
+.mm-admin-header-shortcut {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 36px;
+  color: #315f46;
+  background: #eef4e9;
+  border: 1px solid #d8e3d0;
+  border-radius: 12px;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.mm-admin-header-shortcut:hover {
+  background: #315f46;
+  color: #fff;
+}
+@media (min-width: 701px) and (max-width: 1100px) {
+  .mm-header-inner:has(.mm-admin-header-shortcut) {
+    flex-wrap: wrap;
+    height: auto;
+    padding-block: 8px;
+  }
+  .mm-header-inner:has(.mm-admin-header-shortcut) .mm-desktop-menu {
+    order: 2;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 380px) {
+  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo {
+    gap: 4px;
+  }
+  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo strong {
+    font-size: 16px;
+  }
+  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo small {
+    font-size: 6px;
+    letter-spacing: 0.8px;
+  }
+  .mm-header-brand:has(.mm-admin-header-shortcut) .mm-logo .mm-brand-mark {
+    width: 35px;
+  }
+}
 .mm-logo span {
   display: grid;
   gap: 1px;

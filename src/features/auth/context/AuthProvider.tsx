@@ -21,6 +21,16 @@ function jsonInit(method: string, body: unknown): RequestInit {
   };
 }
 
+const LOGOUT_SIGNAL = "moc-maria:logout-all";
+const SESSION_CHECK_MS = 60_000;
+
+async function withSessionLock<T>(work: () => Promise<T>): Promise<T> {
+  // Serialize refresh rotations across tabs sharing the same browser cookie.
+  return typeof navigator !== "undefined" && navigator.locks
+    ? await navigator.locks.request("moc-maria:refresh", work)
+    : work();
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const authenticatedId = useRef<string | null>(null);
@@ -60,11 +70,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const startedAtRevision = authRevision.current;
     refreshPromise.current = (async () => {
-      const auth = await withAuthRequestDeadline(async (signal) => {
-        const response = await apiRequest("/auth/refresh", { method: "POST", signal });
-        if (response.status === 401) return null;
-        return parseApiResponse<AuthResponse>(response);
-      });
+      const auth = await withSessionLock(() =>
+        withAuthRequestDeadline(async (signal) => {
+          const response = await apiRequest("/auth/refresh", { method: "POST", signal });
+          if (response.status === 401) return null;
+          return parseApiResponse<AuthResponse>(response);
+        }),
+      );
       // A slow refresh started before login/logout must not overwrite the
       // newer result, especially on high-latency Safari connections.
       if (authRevision.current === startedAtRevision) applyAuth(auth);
@@ -147,13 +159,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [applyAuth],
   );
 
-  const logout = useCallback(async (): Promise<void> => {
-    const response = await apiRequest("/auth/logout", { method: "POST" });
-    await parseApiResponse<void>(response);
-    applyAuth(null);
-  }, [applyAuth]);
-
   const logoutAll = useCallback(async (): Promise<void> => {
+    const userId = authenticatedId.current;
     let token = accessToken ?? (await refresh())?.accessToken;
     if (token) {
       let response = await apiRequest("/auth/logout-all", { method: "POST" }, token);
@@ -168,7 +175,60 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await parseApiResponse<void>(response);
     }
     applyAuth(null);
+    try {
+      if (userId) localStorage.setItem(LOGOUT_SIGNAL, JSON.stringify({ userId, at: Date.now() }));
+    } catch {
+      // Private-mode storage may be unavailable; the backend still revokes all sessions.
+    }
   }, [accessToken, applyAuth, refresh]);
+  const logout = logoutAll;
+
+  useEffect(() => {
+    function onStorage(event: StorageEvent) {
+      if (event.key !== LOGOUT_SIGNAL || !event.newValue) return;
+      try {
+        const signal = JSON.parse(event.newValue) as { userId?: string };
+        if (signal.userId && signal.userId === authenticatedId.current) applyAuth(null);
+      } catch {
+        // Ignore unrelated or malformed storage values.
+      }
+    }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [applyAuth]);
+
+  useEffect(() => {
+    if (status !== "authenticated" || !accessToken) return;
+    let active = true;
+    let checking = false;
+    async function checkSession() {
+      if (!active || checking || document.visibilityState === "hidden") return;
+      checking = true;
+      const revision = authRevision.current;
+      try {
+        const response = await withAuthRequestDeadline((signal) =>
+          apiRequest("/auth/me", { method: "GET", cache: "no-store", signal }, accessToken!),
+        );
+        if (active && revision === authRevision.current && response.status === 401) await refresh();
+      } catch {
+        // A network outage is not a logout.
+      } finally {
+        checking = false;
+      }
+    }
+    const timer = window.setInterval(() => void checkSession(), SESSION_CHECK_MS);
+    const onVisible = () => void checkSession();
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("online", onVisible);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("online", onVisible);
+    };
+  }, [status, accessToken, refresh]);
 
   const authFetch = useCallback(
     async <T,>(path: string, init: RequestInit = {}): Promise<T> => {

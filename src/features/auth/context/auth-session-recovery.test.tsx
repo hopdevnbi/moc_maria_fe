@@ -51,9 +51,12 @@ function renderProtectedPage() {
 }
 
 function ManualLogin() {
-  const { login, register } = useAuth();
+  const { login, register, logout } = useAuth();
   return (
     <>
+      <button type="button" onClick={() => void logout()}>
+        Đăng xuất thử
+      </button>
       <button
         type="button"
         onClick={() => void login({ identifier: "test@example.com", password: "test-password" })}
@@ -85,6 +88,36 @@ beforeEach(() => {
 });
 
 describe("session bootstrap on a new iPhone/Safari", () => {
+  it("uses global logout for the standard logout action", async () => {
+    mocks.apiRequest.mockResolvedValue({ status: 200 });
+    mocks.parseApiResponse.mockResolvedValue(loggedIn);
+    renderProtectedPage();
+    await screen.findByText("Trang của KTV");
+    fireEvent.click(screen.getByRole("button", { name: "Đăng xuất thử" }));
+    await waitFor(() =>
+      expect(mocks.apiRequest).toHaveBeenCalledWith(
+        "/auth/logout-all",
+        { method: "POST" },
+        loggedIn.accessToken,
+      ),
+    );
+    await waitFor(() => expect(screen.queryByText("Trang của KTV")).not.toBeInTheDocument());
+  });
+  it("clears the UI when another tab logs out", async () => {
+    mocks.apiRequest.mockResolvedValue({ status: 200 });
+    mocks.parseApiResponse.mockResolvedValue(loggedIn);
+    renderProtectedPage();
+    await screen.findByText("Trang của KTV");
+    act(() =>
+      window.dispatchEvent(
+        new StorageEvent("storage", {
+          key: "moc-maria:logout-all",
+          newValue: JSON.stringify({ userId: loggedIn.user.id, at: Date.now() }),
+        }),
+      ),
+    );
+    await waitFor(() => expect(screen.queryByText("Trang của KTV")).not.toBeInTheDocument());
+  });
   it("offers the configured community link only after a successful signup without blocking registration", async () => {
     mocks.apiRequest.mockImplementation((path: string) =>
       Promise.resolve({ status: path === "/auth/refresh" ? 401 : 200, path }),

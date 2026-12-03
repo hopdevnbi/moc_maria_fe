@@ -86,6 +86,7 @@ export function AccountNav() {
         }}
         data-moc-logout
         aria-label={t("auth.logout")}
+        title={t("account.logoutAll")}
         className="rounded-full border border-[var(--moc-border)] bg-white/85 p-2.5 text-[var(--moc-muted)]"
       >
         <LogOut size={16} />
